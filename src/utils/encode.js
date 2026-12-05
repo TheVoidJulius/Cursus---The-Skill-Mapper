@@ -2,6 +2,16 @@
 // The full roadmap is serialised to JSON → base64 and stored in window.location.hash
 // so no backend is needed. Anyone with the link gets the exact same canvas state.
 
+import { PROGRESS_STAGES } from './constants'
+
+function isValidNode(n) {
+  return n !== null && typeof n === 'object'
+    && typeof n.id === 'string'
+    && Number.isFinite(n.x) && Number.isFinite(n.y)
+    && Number.isInteger(n.progressIdx)
+    && n.progressIdx >= 0 && n.progressIdx < PROGRESS_STAGES.length
+}
+
 export function encodeMapToHash(nodes, edges) {
   const payload = { nodes, edges }
   const json = JSON.stringify(payload)
@@ -19,7 +29,7 @@ export function decodeMapFromHash(hash) {
     if (!Array.isArray(data.nodes) || !Array.isArray(data.edges)) return null
     // Strip any runtime-only fields (e.g. editing flag) before returning
     return {
-      nodes: data.nodes.map(({ editing: _e, ...rest }) => rest),
+      nodes: data.nodes.filter(isValidNode).map(({ editing: _e, ...rest }) => rest),
       edges: data.edges,
     }
   } catch {
